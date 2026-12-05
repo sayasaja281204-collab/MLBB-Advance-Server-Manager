@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1">
+
+<title>MLBB Advance Manager</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #080d1b;
+    color: #edf4ff;
+    font-family: Arial, sans-serif;
+}
+
+.container {
+    max-width: 950px;
+    margin: auto;
+    padding: 20px;
+}
+
+.header {
+    padding: 20px;
+    border: 1px solid #30466a;
+    border-radius: 18px;
+    background: linear-gradient(
+        120deg, #142748, #17172f
+    );
+}
+
+.logo {
+    color: #45c7ff;
+    font-size: 21px;
+    font-weight: bold;
+}
+
+.subtitle {
+    color: #91a2bd;
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+h1 {
+    font-size: 27px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.stat, .panel {
+    background: #111a2d;
+    border: 1px solid #263653;
+    border-radius: 14px;
+    padding: 15px;
+}
+
+.stat b {
+    display: block;
+    font-size: 25px;
+    color: #45c7ff;
+}
+
+.stat small {
+    color: #91a2bd;
+}
+
+.content {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 15px;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    margin: 6px 0 12px;
+    border: 1px solid #30466a;
+    border-radius: 9px;
+    background: #080d1b;
+    color: white;
+}
+
+label {
+    color: #aebed5;
+    font-size: 13px;
+}
+
+button {
+    padding: 11px 14px;
+    border: none;
+    border-radius: 9px;
+    background: linear-gradient(
+        100deg, #24b8ed, #7564ed
+    );
+    color: #06101d;
+    font-weight: bold;
+    cursor: pointer;
+    margin: 3px;
+}
+
+.secondary {
+    background: #1a2941;
+    color: white;
+    border: 1px solid #344968;
+}
+
+.danger {
+    background: #40202b;
+    color: #ffb9c4;
+}
+
+.account {
+    background: #0c1525;
+    border: 1px solid #293b59;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+}
+
+.account-name {
+    font-weight: bold;
+    margin-bottom: 7px;
+}
+
+.account-info {
+    font-size: 12px;
+    color: #91a2bd;
+    margin-bottom: 10px;
+}
+
+.note {
+    color: #91a2bd;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+@media(max-width:700px) {
+    .content {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div class="logo">
+            MLBB ADVANCE / MANAGER
+        </div>
+
+        <div class="subtitle">
+            ACCOUNT CONTROL CENTER
+        </div>
+
+        <h1>Dashboard Manager</h1>
+
+        <p>
+            Kelola daftar akun dan pantau
+            progres pendaftaran Advance Server.
+        </p>
+    </div>
+
+    <div class="stats">
+
+        <div class="stat">
+            <b id="total">0</b>
+            <small>Total akun</small>
+        </div>
+
+        <div class="stat">
+            <b id="pending">0</b>
+            <small>Dalam proses</small>
+        </div>
+
+        <div class="stat">
+            <b id="active">0</b>
+            <small>Akun aktif</small>
+        </div>
+
+    </div>
+
+    <div class="content">
+
+        <div class="panel">
+
+            <h3>Tambah Akun</h3>
+
+            <label>Nickname</label>
+
+            <input id="nickname"
+            placeholder="Masukkan nickname">
+
+            <button class="secondary"
+            onclick="generateName()">
+                Generate Nickname
+            </button>
+
+            <label>Email / ID login</label>
+
+            <input id="email"
+            placeholder="Email atau label akun">
+
+            <label>Status akun</label>
+
+            <select id="status">
+                <option>Belum daftar</option>
+                <option>Dalam proses</option>
+                <option>Menunggu verifikasi</option>
+                <option>Aktif</option>
+                <option>Tidak mendapat akses</option>
+            </select>
+
+            <label>Catatan</label>
+
+            <input id="notes"
+            placeholder="Catatan akun">
+
+            <button onclick="addAccount()">
+                Simpan Akun
+            </button>
+
+            <button class="secondary"
+            onclick="openMLBB()">
+                Buka Mobile Legends
+            </button>
+
+            <p class="note">
+                Dashboard ini mencatat akun secara lokal.
+                Pendaftaran dilakukan melalui kanal resmi.
+                OTP dan CAPTCHA diselesaikan secara manual.
+                Jangan menyimpan password atau kode OTP di sini.
+            </p>
+
+        </div>
+
+        <div class="panel">
+
+            <h3>Daftar Akun</h3>
+
+            <button class="secondary"
+            onclick="exportCSV()">
+                Ekspor CSV
+            </button>
+
+            <button class="danger"
+            onclick="clearAccounts()">
+                Hapus Semua
+            </button>
+
+            <div id="accounts"></div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+const words = [
+    "Nova", "Shadow", "Vortex",
+    "Phantom", "Blaze", "Raven",
+    "Frost", "Aether", "Storm",
+    "Nexus", "Orbit", "Lunar"
+];
+
+let accounts = [];
+
+try {
+    accounts = JSON.parse(
+        localStorage.getItem("mlbb_accounts_v1") || "[]"
+    );
+} catch (error) {
+    accounts = [];
+}
+
+function save() {
+
+    localStorage.setItem(
+        "mlbb_accounts_v1",
+        JSON.stringify(accounts)
+    );
+
+    render();
+}
+
+function generateName() {
+
+    const first =
+        words[Math.floor(Math.random() * words.length)];
+
+    const number =
+        Math.floor(10 + Math.random() * 990);
+
+    document.getElementById("nickname").value =
+        first + number;
+}
+
+function addAccount() {
+
+    const nickname =
+        document.getElementById("nickname").value.trim();
+
+    if (!nickname) {
+        alert("Masukkan nickname terlebih dahulu.");
+        return;
+    }
+
+    accounts.push({
+
+        nickname: nickname,
+
+        login:
+        document.getElementById("email").value.trim(),
+
+        status:
+        document.getElementById("status").value,
+
+        notes:
+        document.getElementById("notes").value.trim()
+
+    });
+
+    document.getElementById("nickname").value = "";
+    document.getElementById("email").value = "";
+    document.getElementById("notes").value = "";
+
+    save();
+}
+
+function render() {
+
+    const total = accounts.length;
+
+    const pending = accounts.filter(
+        a => !["Aktif", "Tidak mendapat akses"]
+        .includes(a.status)
+    ).length;
+
+    const active = accounts.filter(
+        a => a.status === "Aktif"
+    ).length;
+
+    document.getElementById("total").textContent = total;
+    document.getElementById("pending").textContent = pending;
+    document.getElementById("active").textContent = active;
+
+    const root = document.getElementById("accounts");
+
+    root.innerHTML = "";
+
+    if (!total) {
+        root.textContent = "Belum ada akun.";
+        return;
+    }
+
+    accounts.forEach((account, index) => {
+
+        const card = document.createElement("div");
+        card.className = "account";
+
+        const name = document.createElement("div");
+        name.className = "account-name";
+        name.textContent =
+            (index + 1) + ". " + account.nickname;
+
+        const info = document.createElement("div");
+        info.className = "account-info";
+        info.textContent =
+            (account.login || "Login belum dicatat") +
+            " | " + account.status +
+            " | " + (account.notes || "Tanpa catatan");
+
+        const select = document.createElement("select");
+
+        [
+            "Belum daftar",
+            "Dalam proses",
+            "Menunggu verifikasi",
+            "Aktif",
+            "Tidak mendapat akses"
+        ].forEach(status => {
+
+            const option = document.createElement("option");
+            option.value = status;
+            option.textContent = status;
+            option.selected = status === account.status;
+
+            select.appendChild(option);
+        });
+
+        select.onchange = () => {
+            accounts[index].status = select.value;
+            save();
+        };
+
+        const del = document.createElement("button");
+        del.className = "danger";
+        del.textContent = "Hapus";
+
+        del.onclick = () => {
+            accounts.splice(index, 1);
+            save();
+        };
+
+        card.append(name, info, select, del);
+        root.appendChild(card);
+
+    });
+}
+
+function exportCSV() {
+
+    if (!accounts.length) {
+        alert("Belum ada data.");
+        return;
+    }
+
+    const rows = [
+        ["Nickname", "Login", "Status", "Catatan"],
+
+        ...accounts.map(a => [
+            a.nickname,
+            a.login,
+            a.status,
+            a.notes
+        ])
+    ];
+
+    const csv = rows.map(row =>
+        row.map(value =>
+            '"' + String(value || "").replace(/"/g, '""') + '"'
+        ).join(",")
+    ).join("\n");
+
+    const blob = new Blob(
+        ["\ufeff" + csv],
+        {type: "text/csv;charset=utf-8"}
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "mlbb-account-list.csv";
+    link.click();
+
+    URL.revokeObjectURL(url);
+}
+
+function clearAccounts() {
+
+    if (confirm("Hapus semua data akun?")) {
+        accounts = [];
+        save();
+    }
+}
+
+function openMLBB() {
+
+    if (window.Android &&
+        typeof Android.openMobileLegends === "function") {
+
+        Android.openMobileLegends();
+
+    } else {
+        alert("Fitur ini tersedia pada APK Android.");
+    }
+}
+
+render();
+
+</script>
+
+</body>
+</html>
