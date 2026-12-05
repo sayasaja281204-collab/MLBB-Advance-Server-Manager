@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   build:
+    name: Build APK
     runs-on: ubuntu-latest
 
     steps:
@@ -44,3 +45,4 @@ jobs:
         with:
           name: mlbb-account-manager-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
